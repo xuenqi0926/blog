@@ -13,16 +13,22 @@ draft: false
 略。
 ## [C - Second Choice Election](https://atcoder.jp/contests/abc483/tasks/abc483_c)
 显然如果某个人的第一志愿退出了，那么这个人就会去选择他的第二志愿。
+
 由于只有 $m$ 个人，所以只有 $m$ 次需要修改统计情况。
 查询，我们只需要先预处理一下 `Max[i]`，`Id[i]` 为除了 $i$ 之外原来的最大值和最大值编号。
+
 那么对于修改的人，我们只需要把修改后的结果与其进行比较即可。
 ## [D - Glitchy Robot](https://atcoder.jp/contests/abc483/tasks/abc483_d)
 我们不妨记录 `pre[i]` 为从 $1$ 到 $i$ 执行最后的区间以及最终位置；`suf[i]` 为从 $i$ 到 $n$ 执行最后的区间以及最终位置。
+
 然后对于 `pre[i]` 我们可以采用递推的形式；`suf[i]` 我们可以来偏移合并区间：即先执行第 $i$ 步，得到一个区间 $[l,r]$，然后对于后面的结果 `suf[i + 1]`，即把他偏移 $x$ 个单位，也就是 $[L,R]$ 变成了 $[L+x,R+x]$，同理最终位置也会被偏移。
+
 然后我们考虑依次枚举我们要变动的 $a_i$，也就是把前面的 `pre[i - 1]` 执行完毕，然后执行一次 $-a_i$，然后再执行 `suf[i + 1]`，这里偏移逻辑和上面一样。
+
 一些细节问题：先考虑一次都不改动的情况；$i=1$ 和 $i=n$ 的情况单独处理；$n=1$ 直接输出 $|a_1|+1$。
 ## [E - Typo Pairs](https://atcoder.jp/contests/abc483/tasks/abc483_e)
 汉明距离 $\le 2$，我们把字符串分为 $3$ 类，即：$P_0$ 为距离为 $0$ 的对数，$P_1$ 为距离为 $1$ 的对数，$P_2$ 为距离为 $2$ 的对数。最终答案即 $P_0+P_1+P_2$。
+
 对于 $P_0$，我们只需要用桶求出每个字符串的出现次数即可。若某个字符串出现了 $c$ 次，那么它对 $P_0$ 的贡献为 $\binom{c}{2}$，所以：
 $$
 P_0=\sum\binom{c}{2}
@@ -41,13 +47,14 @@ P_2=S-\binom{m}{2} \times P_0-(m-1) \times P_1
 $$
 最终算出 $P_0+P_1+P_2$ 即可。
 ## [F - Sum of Mod of Linear](https://atcoder.jp/contests/abc483/tasks/abc483_f)
-我们可以观察当 $x$ 增加 $1$ 的时候答案怎么变，从而递推出所有的答案。
-即，我们要找 $\text{ans}[x]-\text{ans}[x-1]$。
+我们可以观察当 $x$ 增加 $1$ 的时候答案怎么变，从而递推出所有的答案。即，我们要找 $\text{ans}[x]-\text{ans}[x-1]$。
+
 对于 $x$，我们记
 $$
 f_i(x)=(x+a_i) \bmod b_i
 $$
 因为 $x$ 增加了 $1$，所以 $f_i(x)$ 通常也只增加 $1$。
+
 但是有一种例外情况，即 $b_i \mid x+a_i$，那么从 $b_i-1$ 跳回 $0$，即 $f_i(x)=0$，$f_i(x-1)=b_i-1$。此时，$f_i(x)-f_i(x-1)=-(b_i-1)=1-b_i$，与正常情况额外少了 $b_i$。于是写成：
 $$
 f_i(x)-f_i(x-1)=1-b_1 \times [b_i \mid (x+a_i)]
@@ -57,11 +64,13 @@ $$
 \text{ans}[x]-\text{ans}[x-1]=n-\sum_{i:p(i)} b_i
 $$
 其中 $p(i)=[b_1 \mid (x+a_i)]$。
+
 不难发现（题目保证 $a_i<b_i$）
 $$
 \text{ans}[0]=\sum_{i=1}^n a_i
 $$
 所以，我们只需要找出对于一个 $x$，所有的满足 $p(i)$ 的 $i$。
+
 即 $x+a_i \equiv 0 (\bmod b_i)$，等价于 $a \equiv -a_i(\bmod b_i)$。于是，$x=kb_i-a_i$，对于每一个 $i$，枚举这个 $x$，并累加 $b_i$。于是定义
 $$
 \text{sub}[x]=\sum_{i:p(i)} b_i
@@ -71,6 +80,7 @@ $$
 \text{ans}[x]=\text{ans}[x-1]+n-\text{sub}[x]
 $$
 最后可以分组优化，对于相同的 $(a_i,b_i)$，不必重复枚举。
+
 时间复杂度最多是 $O(m\sqrt{2n})$。
 ## [G - Qualification](https://atcoder.jp/contests/abc483/tasks/abc483_g)
 我不会 qwq。不想补了。

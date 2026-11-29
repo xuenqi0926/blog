@@ -17,7 +17,9 @@ draft: false
 - 删除 $A_R$ 和 $B_L$ 后是否相同，并且 $A_R=B_L$。
 ## [D - Move One Card Left](https://atcoder.jp/contests/abc484/tasks/abc484_d)
 我们发现，如果有一段是一样的话（如 `4 4 4 ...`），那么这一段就可以直接用一个数来计算整段数。
+
 那么对于一个数 $a_i$，它可以插入到前面 $i-1$ 个位置（$i$ 不能插，因为这样子就是原数组），但是如果前面有和 $a_i$ 一样的位置，依旧是不能插（会重复），所以减去 $a_i$ 在之前出现的次数就是答案。
+
 记得用 `map` 统计次数；记忆加上一个原串的情况。
 ## [E - Subsegment Sum Finder](https://atcoder.jp/contests/abc484/tasks/abc484_e)
 很容易想到对 $a$ 进行前缀和。那么对于一个 $s_i$，我们要找 $j$ 使得 $l \le s_i-s_j \le r$，容易得到 $s_i-r \le s_j \le s_i-l$。于是，我们用值域线段树维护即可。
