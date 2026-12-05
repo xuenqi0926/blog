@@ -26,9 +26,15 @@ draft: false
 
 注意直接写时间复杂度是 $O(nm)$ 的，我们只更新目标范围内的 $(u,v)$，其余的不用动。
 ## [F - Increasing Diversity](https://atcoder.jp/contests/abc486/tasks/abc486_f)
-这题有亿点点难。貌似搞不定。
+二分答案。可是二分的不是答案（？），我们不妨二分这个“最大移动距离“，也就是操作次数最多的元素最多移动几次。那么，对于 `check(x)`，我们需要计算出，最多移动 $x$ 次，最终的新元素数量和花费的总代价。我们聚焦 `check(x)` 的实现。
+
+首先，我们不难想到一个贪心，一个元素肯定要移动到离它最近的”空位“上，这里的空位指 $(a_i,a_{i+1})$ 这些元素。我们不妨用一个栈来存储空位区间，那么当 `a[i].first + x >= s.top().first` 的时候，显然是可以放在空位里面的，放到放满/没有副本为止。然后如果没有放满，那么就把这个区间再次压入栈中。之所以用栈，是因为栈满足栈顶的一定是目前左端点最小的，于是，每个元素就被匹配到了离它最近的空位。
+
+这里注意倒序循环，这样才能保证栈顶是最小的区间。还有别忘了 `__int128`。
+
+然后，我们把长度为 $x$ 的放置完毕了，就要放置 $x+1$ 的了，这个很显然用向下取整就可以算出来。具体可见代码。
 ## [G - Automaton Testing](https://atcoder.jp/contests/abc486/tasks/abc486_g)
-F 都这么难了 G 怎么办？
+滚木。
 # 二，代码
 ## A
 ```cpp
@@ -293,5 +299,79 @@ signed main() {
     cin >> T;
     while (T--) solve();
     return 0;
+}
+```
+## F
+```cpp
+#include<bits/stdc++.h>
+#define ll long long
+#define int long long
+#define i128 __int128
+#define INF 1e18
+using namespace std;
+
+void solve() {
+	int n, m;
+	cin >> n >> m;
+
+	vector<pair<int, int>> a(n);
+	for (int i = 0; i < n; i++)
+		cin >> a[i].first >> a[i].second;
+
+	sort(a.begin(), a.end());
+	a.emplace_back(INF, 0);
+
+	auto check = [&](int x) -> pair<int, int> {
+		int cnt = 0; i128 sum = 0;
+		stack<pair<int, int>> stk;
+
+		for (int i = n - 1; i >= 0; i--) {
+			if (a[i].first + 1 < a[i + 1].first) 
+				stk.push({a[i].first + 1, a[i + 1].first - 1});
+
+			int rem = a[i].second - 1;
+			while (rem > 0 && !stk.empty() && a[i].first + x >= stk.top().first) {
+				auto [l, r] = stk.top(); stk.pop();
+				int r2 = min({r, l + rem - 1, a[i].first + x});
+
+				int len = r2 - l + 1;
+				rem -= len, cnt += len;
+				sum += i128(l - a[i].first + r2 - a[i].first) * i128(len) / 2;
+
+				if (r2 < r) stk.push({r2 + 1, r});
+			}			
+		}
+
+		int sum0 = min<i128>(sum, LLONG_MAX);
+		return {cnt, sum0};
+	};
+
+	int l = 0, r = 1e15, ans = -1;
+	while (l <= r) {
+		int mid = (l + r) >> 1;
+		if (check(mid).second <= m) {
+			ans = mid;
+			l = mid + 1;
+		} else {
+			r = mid - 1;
+		}
+	}
+
+	int sum = 0;
+	for (int i = 0; i < n; i++)
+		sum += a[i].second;
+
+	auto [Cnt, Sum] = check(ans);
+	int Ans = min(sum, Cnt + n + (m - Sum) / (ans + 1));
+	cout << Ans << "\n";
+}
+
+signed main() {
+	ios::sync_with_stdio(0);
+	cin.tie(0), cout.tie(0);
+	int T;
+	cin >> T;
+	while (T--) solve();
+	return 0;
 }
 ```
