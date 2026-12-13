@@ -1,7 +1,7 @@
 ---
 title: ABC 487 题解
 published: 2026-12-13
-tags: [ABC, Atcoder, 模拟赛]
+tags: [ABC, AtCoder, 模拟赛]
 category: AtCoder
 draft: false
 ---

@@ -1,7 +1,7 @@
 ---
 title: ABC 484 题解
 published: 2026-11-22
-tags: [ABC, Atcoder, 模拟赛]
+tags: [ABC, AtCoder, 模拟赛]
 category: AtCoder
 draft: false
 ---
