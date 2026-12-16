@@ -57,7 +57,7 @@ $$
 
 可以用 `map` 以及二分进行简单维护。
 ## [E. Arithmetic Subarray](https://codeforces.com/contest/2285/problem/E)
-2500？蓝？！滚木。让游客 [jojo222]([jojo222 - 个人中心 - 洛谷](https://www.luogu.com.cn/user/1046434)) 教我吧。以后补。
+2500？蓝？！滚木。让游客 [jojo222 - 个人中心 - 洛谷](https://www.luogu.com.cn/user/1046434)教我吧。以后补。
 ## [F. Mooclear Reactor 3](https://codeforces.com/contest/2285/problem/F)
 紫题？！2600？。
 # 二，代码
