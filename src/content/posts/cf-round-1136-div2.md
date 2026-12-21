@@ -27,7 +27,7 @@ $$
 初始化即 $\text{dp}[0][x][y]=1$。对于状态转移，我们只需要分四种情况，对 $1/2$ 进行 $+1/-1$ 的操作即可。检查上一个状态是否可达，从而得到当前状态是否可达。
 
 详见代码。代码并不是最优空间复杂度做法，理论上可以~~滚木~~滚动数组优化。
-## [B2. Yukari Yakumo and the Boundary Stones (Hard Version)](https://codeforces.com/contest/2288/problem/D)
+## [B2. Yukari Yakumo and the Boundary Stones (Hard Version)](https://codeforces.com/contest/2288/problem/B2)
 神秘的妙妙交互题。我们先把规则稍微化简：设当前有 $n$ 个石头，$h$ 个能量为 $2$ 的。在最优操作下：
 - 遇到 `+`：若 $h>0$，则复制，$n+1$，$h+1$；若 $h=0$，则 $1$ 变 $2$，$n$ 不变，$h+1$；
 - 遇到 `-`：若 $h>0$，则 $2$ 变 $1$，$n$ 不变，$h-1$；若 $h=0$，则消失，$n-1$，$h=0$。
@@ -70,7 +70,8 @@ $$
 
 注意边界，B 也一站都不停，$\text{pre}[n]$ 也是一种情况。
 ## [E. Cirno and the Math Problem](https://codeforces.com/contest/2288/problem/E)
-最后一题依旧充当滚木作用。
+祝大家圣诞快乐。
+![判题状态：Happy New Year](/blog/happy-new-year-1136.png)
 # 二，代码
 ## A
 ```cpp
