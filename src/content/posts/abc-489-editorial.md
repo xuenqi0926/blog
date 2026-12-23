@@ -24,7 +24,25 @@ draft: false
 
 然后，问题就转化为了一个包含计数问题。有原始区间 $C_j=[l_j,r_j]$，以及一个查询区间 $Q=[L,R]$，求多少个原始区间满足 $l_j \le L$ 且 $R \le r_j$。二维偏序的处理方法是对一维先排序，我们把 $l_j$ 和 $L$ 分别从小到大排序，当扫描到 $Q$ 的时候，前面已经加入的都满足第一个条件，看看有多少满足第二个条件即可。
 ## [F - Koch Curve](https://atcoder.jp/contests/abc489/tasks/abc489_f)
-吓哭了。
+也是来补 F 了。？！蓝蓝？！
+
+每次转 $60$°，方向只有 $6$ 种，模 $6$ 循环。设初始朝东方向为 $0$，每右转一次 $+1$（模 $6$），于是 `L` 即方向 $-1(\bmod 6)$，`R` 即方向 $+1(\bmod 6)$。整条指令跑完，得到 $6$ 个方向各自的步数 $c_0,c_1,c_2,c_3,c_4,c_5$，那么设净位移 $A=c_0-c_3$，$B=c_2-c_5$，$C=c_4-c_1$（注意反的！），三个向量两两夹角相等，和为 $0$，可以用~~物理中学过的~~矢量三角形表示，即 $A=B=C$。
+
+然后我们考虑删 `F` 对应什么操作。减正方向的 $c_0,c_2,c_4$，对应 $A,B,C$ 各 $-1$；减负方向的 $c_1,c_3,c_5$，对应 $C,A,B$ 各 $+1$。若我们希望三个值都等于 $x$，则总步数为 $|A-x|+|B-x|+|C-x|$。
+
+然后来证明一下 $x$ 的范围。只看 $A$，删一个 $c_0$，$A$ 减一；删一个 $c_3$，$A$ 加一。$A$ 调到 $x$，需要删 $c_0$ 的次数显然是 $\max(0,A-x)$；需要删 $c_3$ 的次数是 $\max(0,x-A)$。但是显然有 $A-x \le c_0$，$x=A \le c_3$（你 $c_0,c_3$ 不能删成负数），解一下得到 $-c_3 \le x \le c_0$。对于 $B$ 和 $C$ 进行联立，$x$ 的范围为 $-\min(c_1,c_3,c_5) \le x \le \min(c_0,c_2,c_4)$。
+
+那么对于 $x$ 的取值，直觉告诉我们取中位数最优。如果中位数不在合法区间内，取更新的那个端点。
+
+现在的问题是，如何求出 $c_0,c_1,c_2,c_3,c_4,c_5$。这个其实很简单，直接递归处理即可。我们扫 $S$，对于 $T_k$ 的前 $L$ 个字符：
+- 若 `L` / `R`：消耗字符，长度 $-1$；
+- `F`：
+	- $k=1$，那么就是真的一步，对应方向的数值方向 $+1$，$L-1$。
+	- $k>1$，那么这个 `F` 是 $T_{k-1}$。取其前 $\min(L,|T_{k-1}|)$ 个字符计算即可。
+
+这个递归注意记忆化。
+
+对于 $|T_{k-1}|$，我们容易列出递推式，这里不再赘述。
 ## [G - LCA Hash](https://atcoder.jp/contests/abc489/tasks/abc489_g)
 题外话：我上次打 Christmas ABC 还是在上次。
 # 二，代码
@@ -246,6 +264,144 @@ signed main() {
     ios::sync_with_stdio(0);
     cin.tie(0), cout.tie(0);
     int T = 1;
+    while (T--) solve();
+    return 0;
+}
+```
+## F
+```cpp
+#include<bits/stdc++.h>
+#define ll long long
+#define int long long
+#define i128 __int128
+#define INF 2e18
+using namespace std;
+
+const int N = 110;
+
+int n, m, cnt[N], len[N];
+int k, w;
+string s;
+
+struct Node { 
+	int c[6];
+	int dir;
+	Node() { memset(c, 0, sizeof(c)); dir = 0; }
+};
+
+Node shift(Node a, int d) { // 走 a 串指令，初始方向为 d
+	Node res;
+	res.dir = (a.dir + d) % 6;
+	for (int i = 0; i < 6; i++) {
+		res.c[(i + d) % 6] += a.c[i];
+	}
+	return res;
+}
+
+Node merge(Node a, Node b) { // 先走 a 串指令再走 b 串指令
+	Node res;
+	res.dir = (a.dir + b.dir) % 6;
+	for (int i = 0; i < 6; i++) res.c[i] = a.c[i];
+	Node sb = shift(b, a.dir); // b 的初始方向为 a.dir
+	for (int i = 0; i < 6; i++) res.c[i] += sb.c[i];
+	return res;
+}
+
+Node mem[N];
+bool vis[N];
+
+Node calc(int k, int l) {
+	if (l == 0) return Node(); // 返回空
+	if (k == 0) {
+		Node res;
+		res.c[0] = 1, res.dir = 0;
+		return res;
+	}
+	if (l == len[k] && vis[k]) return mem[k]; // 走整串
+
+	Node res;
+	int rem = l;
+
+	for (char c : s) {
+		if (rem == 0) break; // 没有剩余的字符了
+		if (c == 'L') {
+			Node tmp; tmp.dir = 5;
+			res = merge(res, tmp);
+			rem--;
+		} else if (c == 'R') {
+			Node tmp; tmp.dir = 1;
+			res = merge(res, tmp);
+			rem--;
+		} else {
+			int take = min(rem, len[k - 1]); // 替换，最多只能拿这么多
+			if (k == 1) {
+				Node tmp; tmp.c[0] = 1; tmp.dir = 0;
+				res = merge(res, tmp);
+			} else {
+				res = merge(res, calc(k - 1, take));
+			}
+			rem -= take;
+		}
+	} 
+
+	if (l == len[k]) {
+		mem[k] = res;
+		vis[k] = true;
+	}
+
+	return res;
+}
+
+void solve() {
+    cin >> s >> k >> w;
+    n = s.size();
+
+    for (int i = 0; i < n; i++) {
+    	if (s[i] == 'F') m++;
+    }
+
+    len[0] = cnt[0] = 1;
+    for (int i = 1; i <= k; i++) {
+    	if (len[i - 1] - cnt[i - 1] + (i128)cnt[i - 1] * n > INF) len[i] = INF; // 如果 > INF 就没有研究的必要，这里主要是避免乘法溢出
+    	else len[i] = len[i - 1] - cnt[i - 1] + cnt[i - 1] * n;
+
+    	if ((i128)cnt[i - 1] * m > INF) cnt[i] = INF;
+    	else cnt[i] = cnt[i - 1] * m;
+    }
+
+    Node cur = calc(k, w);
+    vector<int> tmp;
+
+    int A = cur.c[0] - cur.c[3]; tmp.push_back(A);
+    int B = cur.c[2] - cur.c[5]; tmp.push_back(B);
+    int C = cur.c[4] - cur.c[1]; tmp.push_back(C);
+
+    sort(tmp.begin(), tmp.end()); int mid = tmp[1];
+
+    int ql = -min({cur.c[1], cur.c[3], cur.c[5]});
+    int qr = min({cur.c[0], cur.c[2], cur.c[4]});
+
+    if (ql <= mid && mid <= qr) {
+    	int ans = std::llabs(A - mid) + std::llabs(B - mid) + std::llabs(C - mid);
+    	cout << ans << "\n";
+    } else {
+    	int dl = std::llabs(ql - mid), dr = std::llabs(qr - mid);
+    	if (dl < dr) {
+	    	int ans = std::llabs(A - ql) + std::llabs(B - ql) + std::llabs(C - ql);
+	    	cout << ans << "\n";    		
+    	} else {
+	    	int ans = std::llabs(A - qr) + std::llabs(B - qr) + std::llabs(C - qr);
+	    	cout << ans << "\n";    		
+    	}
+    }
+}
+
+signed main() {
+    ios::sync_with_stdio(0);
+    cin.tie(0), cout.tie(0);
+    int T;
+    // cin >> T;
+    T = 1;
     while (T--) solve();
     return 0;
 }
