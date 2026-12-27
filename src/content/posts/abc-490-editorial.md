@@ -66,11 +66,6 @@ $$
 
 # 二，代码
 ## A
-## B
-## C
-## D
-## E
-## F
 ```cpp
 #include<bits/stdc++.h>
 #define ll long long
@@ -96,6 +91,7 @@ signed main() {
     return 0;
 }
 ```
+## B
 ```cpp
 #include<bits/stdc++.h>
 #define ll long long
@@ -144,6 +140,7 @@ signed main() {
     return 0;
 }
 ```
+## C
 ```cpp
 #include<bits/stdc++.h>
 #define ll long long
@@ -190,6 +187,7 @@ signed main() {
     return 0;
 }
 ```
+## D
 ```cpp
 #include<bits/stdc++.h>
 #define ll long long
@@ -273,6 +271,7 @@ signed main() {
     return 0;
 }
 ```
+## E
 ```cpp
 #include<bits/stdc++.h>
 #define ll long long
@@ -334,6 +333,7 @@ signed main() {
     return 0;
 }
 ```
+## F
 ```cpp
 #include<bits/stdc++.h>
 #define ll long long
